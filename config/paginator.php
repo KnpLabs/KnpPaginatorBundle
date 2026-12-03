@@ -13,16 +13,28 @@ use Knp\Component\Pager\Event\Subscriber\Paginate\PaginationSubscriber;
 use Knp\Component\Pager\Event\Subscriber\Sortable\SortableSubscriber;
 use Knp\Component\Pager\Paginator;
 use Knp\Component\Pager\PaginatorInterface;
+use Symfony\Component\EventDispatcher\ScopedEventDispatcher;
 
 return static function (ContainerConfigurator $configurator): void {
     $services = $configurator->services();
+
+    // knp-components adds its subscribers to the paginator's dispatcher at runtime,
+    // which Symfony 8.2 deprecates on the compiled application dispatcher
+    $eventDispatcher = 'event_dispatcher';
+    if (\class_exists(ScopedEventDispatcher::class)) {
+        $eventDispatcher = 'knp_paginator.event_dispatcher';
+        $services
+            ->set($eventDispatcher, ScopedEventDispatcher::class)
+            ->args([service('event_dispatcher')])
+        ;
+    }
 
     $services
         ->set('knp_paginator', Paginator::class)
         ->public()
         ->lazy()
         ->args([
-            service('event_dispatcher'),
+            service($eventDispatcher),
             service(ArgumentAccessInterface::class),
             service('database_connection')->nullOnInvalid(),
         ])
