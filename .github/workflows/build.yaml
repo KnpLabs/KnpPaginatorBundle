@@ -68,6 +68,9 @@ jobs:
                   - php: '8.2'
                     symfony: '7.4.*'
                     dependency: 'lowest'
+                  - php: '8.5'
+                    symfony: '8.2.*'
+                    dependency: ''
                 exclude:
                   - php: '8.2'
                     symfony: '8.1.*'
