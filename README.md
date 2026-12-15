@@ -179,7 +179,7 @@ Currently paginator can paginate:
 - `Doctrine\ODM\MongoDB\Query\Builder`
 - `Doctrine\ODM\PHPCR\Query\Query`
 - `Doctrine\ODM\PHPCR\Query\Builder\QueryBuilder`
-- `Doctrine\Common\Collection\ArrayCollection` - any Doctrine relation collection including
+- `Doctrine\Common\Collections\ArrayCollection` and Doctrine association collections
 - `ModelCriteria` - Propel ORM query
 - array with `Solarium_Client` and `Solarium_Query_Select` as elements
 
@@ -188,7 +188,7 @@ Currently paginator can paginate:
 
 public function listAction(EntityManagerInterface $em, PaginatorInterface $paginator, Request $request)
 {
-    $dql   = "SELECT a FROM AcmeMainBundle:Article a";
+    $dql   = 'SELECT a FROM ' . \App\Entity\Article::class . ' a';
     $query = $em->createQuery($dql);
 
     $pagination = $paginator->paginate(
