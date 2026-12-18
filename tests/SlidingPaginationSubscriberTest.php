@@ -151,6 +151,30 @@ final class SlidingPaginationSubscriberTest extends TestCase
         ], $paginationParams);
     }
 
+    public function testDefaultSortOfOnePaginationDoesNotLeakIntoTheNext(): void
+    {
+        $slidingPaginationSubscriber = new SlidingPaginationSubscriber($this->subscriberOptions);
+
+        $first = new Event\PaginationEvent();
+        $first->options = $this->options;
+        $slidingPaginationSubscriber->pagination($first);
+
+        $secondOptions = $this->options;
+        $secondOptions['defaultSortFieldName'] = 'p.name';
+        $secondOptions['defaultSortDirection'] = 'asc';
+        $second = new Event\PaginationEvent();
+        $second->options = $secondOptions;
+        $slidingPaginationSubscriber->pagination($second);
+
+        $third = new Event\PaginationEvent();
+        $third->options = \array_diff_key($this->options, \array_flip(['defaultSortFieldName', 'defaultSortDirection']));
+        $slidingPaginationSubscriber->pagination($third);
+
+        $this->assertEquals(['sort' => 'p.id', 'direction' => 'desc'], $this->getPagination($first)->getParams());
+        $this->assertEquals(['sort' => 'p.name', 'direction' => 'asc'], $this->getPagination($second)->getParams());
+        $this->assertEquals([], $this->getPagination($third)->getParams());
+    }
+
     /**
      * @return \Knp\Bundle\PaginatorBundle\Pagination\SlidingPagination
      */
