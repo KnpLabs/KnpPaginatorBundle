@@ -175,6 +175,27 @@ final class SlidingPaginationSubscriberTest extends TestCase
         $this->assertEquals([], $this->getPagination($third)->getParams());
     }
 
+    public function testRemovedDefaultSortParamsDoNotLeakIntoTheNext(): void
+    {
+        $kernel = $this->createStub(HttpKernelInterface::class);
+        $request = new Request(['sort' => 'p.id', 'direction' => 'desc']);
+        $requestEvent = new RequestEvent($kernel, $request, HttpKernelInterface::MAIN_REQUEST);
+
+        $slidingPaginationSubscriber = new SlidingPaginationSubscriber($this->subscriberOptions);
+        $slidingPaginationSubscriber->onKernelRequest($requestEvent);
+
+        $first = new Event\PaginationEvent();
+        $first->options = $this->options + ['removeDefaultSortParams' => true];
+        $slidingPaginationSubscriber->pagination($first);
+
+        $second = new Event\PaginationEvent();
+        $second->options = \array_diff_key($this->options, \array_flip(['defaultSortFieldName', 'defaultSortDirection']));
+        $slidingPaginationSubscriber->pagination($second);
+
+        $this->assertEquals([], $this->getPagination($first)->getParams());
+        $this->assertEquals(['sort' => 'p.id', 'direction' => 'desc'], $this->getPagination($second)->getParams());
+    }
+
     /**
      * @return \Knp\Bundle\PaginatorBundle\Pagination\SlidingPagination
      */
