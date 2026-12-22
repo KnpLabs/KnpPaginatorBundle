@@ -41,32 +41,35 @@ final class SlidingPaginationSubscriber implements EventSubscriberInterface
 
     public function pagination(PaginationEvent $event): void
     {
+        // work on a copy: the subscriber serves every paginator of the request
+        $params = $this->params;
+
         // default sort field and order
         $eventOptions = $event->options;
 
-        if (isset($eventOptions['defaultSortFieldName']) && !isset($this->params[$eventOptions['sortFieldParameterName']])) {
-            $this->params[$eventOptions['sortFieldParameterName']] = $eventOptions['defaultSortFieldName'];
+        if (isset($eventOptions['defaultSortFieldName']) && !isset($params[$eventOptions['sortFieldParameterName']])) {
+            $params[$eventOptions['sortFieldParameterName']] = $eventOptions['defaultSortFieldName'];
         }
 
-        if (isset($eventOptions['defaultSortDirection']) && !isset($this->params[$eventOptions['sortDirectionParameterName']])) {
-            $this->params[$eventOptions['sortDirectionParameterName']] = $eventOptions['defaultSortDirection'];
+        if (isset($eventOptions['defaultSortDirection']) && !isset($params[$eventOptions['sortDirectionParameterName']])) {
+            $params[$eventOptions['sortDirectionParameterName']] = $eventOptions['defaultSortDirection'];
         }
 
         // remove default sort params from pagination links
         if (isset($eventOptions['removeDefaultSortParams']) && true === $eventOptions['removeDefaultSortParams']) {
             $defaultSortFieldName = $eventOptions['defaultSortFieldName'];
-            $sortFieldParameterName = $this->params[$eventOptions['sortFieldParameterName']];
+            $sortFieldParameterName = $params[$eventOptions['sortFieldParameterName']];
             $isFieldEqual = $defaultSortFieldName === $sortFieldParameterName;
             $defaultSortDirection = $eventOptions['defaultSortDirection'];
-            $sortDirectionParameterName = $this->params[$eventOptions['sortDirectionParameterName']];
+            $sortDirectionParameterName = $params[$eventOptions['sortDirectionParameterName']];
             $isDirectionEqual = $defaultSortDirection === $sortDirectionParameterName;
 
             if (isset($defaultSortFieldName, $sortFieldParameterName, $defaultSortDirection, $sortDirectionParameterName) && $isFieldEqual && $isDirectionEqual) {
-                unset($this->params[$eventOptions['sortFieldParameterName']], $this->params[$eventOptions['sortDirectionParameterName']]);
+                unset($params[$eventOptions['sortFieldParameterName']], $params[$eventOptions['sortDirectionParameterName']]);
             }
         }
 
-        $pagination = new SlidingPagination($this->params);
+        $pagination = new SlidingPagination($params);
 
         $pagination->setUsedRoute($this->route);
         $pagination->setTemplate($this->options['defaultPaginationTemplate']);
