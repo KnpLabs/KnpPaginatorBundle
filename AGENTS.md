@@ -21,7 +21,6 @@ provides sliding pagination views and templates.
 ## Where to look
 
 - For supported PHP, Symfony, and Knp Components versions, use `composer.json`.
-  The README's Knp Pager minimum is stale.
 - For adding a custom pagination target through events, see
   `docs/custom_pagination_subscribers.md`.
 - For template overrides and caller-supplied view or query parameters, see
