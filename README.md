@@ -18,8 +18,9 @@ For details regarding changes please read about the [releases](https://github.co
 
 ## Requirements:
 
-- Knp Pager component `>=4.4`.
-- KnpPaginatorBundle's master is compatible with Symfony `>=6.4` versions.
+- PHP `^8.2`.
+- Knp Pager component (`knplabs/knp-components`) `^5.0`.
+- Symfony `^6.4 || ^7.4 || ^8.0`.
 - Twig `>=3.0` version is required if you use the Twig templating engine.
 - If you want to use the provided templates, you need the Translation component too.
 
